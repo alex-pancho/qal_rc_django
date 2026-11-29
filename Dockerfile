@@ -6,12 +6,11 @@ ENV PORT=8080
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY . .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN SECRET_KEY=build-temp-key python manage.py collectstatic --noinput
 
-EXPOSE 8080
-
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec python -m uvicorn lms.asgi:application --host 0.0.0.0 --port $PORT"]
+CMD ["sh", "-c", "python -m uvicorn lms.asgi:application --host 0.0.0.0 --port ${PORT:-8080}"]
